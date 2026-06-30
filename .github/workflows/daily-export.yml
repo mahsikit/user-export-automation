@@ -1,0 +1,30 @@
+name: Daily User Export
+
+on:
+  workflow_dispatch: # manual trigger from the GitHub Actions tab (use to test first)
+  schedule:
+        # UTC fallback (WIB = UTC+7, no DST): "0 1 * * 4"
+    - cron: "0 1 * * 4"
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run exporter
+        run: python main.py
+        env:
+          METABASE_URL: ${{ secrets.METABASE_URL }}
+          METABASE_EMAIL: ${{ secrets.METABASE_EMAIL }}
+          METABASE_PASSWORD: ${{ secrets.METABASE_PASSWORD }}
+          METABASE_CARD_ID: ${{ secrets.METABASE_CARD_ID }}
+          GOOGLE_DRIVE_PARENT_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_PARENT_FOLDER_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
